@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-15",
+  "size": "2 vCPU on both sides: GitHub ubuntu-latest (x64) and Runtime's 2 vCPU, 8 GB runner (runs-on: runtime-2cpu; dispatched 15 Dec as runs-on: runtime, the same size that day)",
+  "method": "each workflow dispatched to both at the same moment, 3 runs a side, job time from GitHub's own job records (started_at to completed_at)",
+  "workflows": [
+    {
+      "repository": "ggml-org/llama.cpp",
+      "github_ubuntu_latest_seconds": [
+        958
+      ],
+      "github_median": 958,
+      "runtime_median": 590,
+      "speedup": 1.62,
+      "runtime_2cpu_seconds": [
+        590,
+        590,
+        609
+      ]
+    },
+    {
+      "repository": "tokio-rs/tokio",
+      "github_ubuntu_latest_seconds": [
+        206,
+        231,
+        260
+      ],
+      "github_median": 231,
+      "runtime_median": 210,
+      "speedup": 1.1,
+      "runtime_2cpu_seconds": [
+        210,
+        210,
+        217
+      ]
+    },
+    {
+      "repository": "prometheus/prometheus (UI)",
+      "github_ubuntu_latest_seconds": [
+        146,
+        183,
+        186
+      ],
+      "github_median": 183,
+      "runtime_median": 145,
+      "speedup": 1.26,
+      "runtime_2cpu_seconds": [
+        141,
+        145,
+        147
+      ]
+    },
+    {
+      "repository": "beego/beego",
+      "github_ubuntu_latest_seconds": [
+        317,
+        342
+      ],
+      "github_median": 329.5,
+      "runtime_median": 249.5,
+      "speedup": 1.32,
+      "runtime_2cpu_seconds": [
+        248,
+        251
+      ]
+    },
+    {
+      "repository": "agentscope-ai/agentscope",
+      "github_ubuntu_latest_seconds": [
+        657,
+        720,
+        757
+      ],
+      "github_median": 720,
+      "runtime_median": 671,
+      "speedup": 1.07,
+      "runtime_2cpu_seconds": [
+        663,
+        671,
+        671
+      ]
+    },
+    {
+      "repository": "bytedance/deer-flow",
+      "github_ubuntu_latest_seconds": [
+        202,
+        230,
+        237
+      ],
+      "github_median": 230,
+      "runtime_median": 199,
+      "speedup": 1.16,
+      "runtime_2cpu_seconds": [
+        199,
+        199,
+        207
+      ]
+    },
+    {
+      "repository": "rasbt/LLMs-from-scratch",
+      "github_ubuntu_latest_seconds": [
+        148,
+        174,
+        183
+      ],
+      "github_median": 174,
+      "runtime_median": 92,
+      "speedup": 1.89,
+      "runtime_2cpu_seconds": [
+        91,
+        92,
+        96
+      ]
+    }
+  ],
+  "mean_speedup": 1.35
+}

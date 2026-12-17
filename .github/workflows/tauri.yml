@@ -1,0 +1,55 @@
+# Replay: tauri-apps/tauri@11a0020358838c01dd66145d18341934c693cbb0 .github/workflows/test-core.yml job test (x86_64-unknown-linux-gnu, ubuntu-latest, 1.92, cargo, test, --all-features, all)
+name: tauri-apps/tauri test-core.yml test
+run-name: tauri ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+env:
+  RUST_BACKTRACE: 1
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CROSS_REV: 51f46f296253d8122c927c5bb933e3c4f27cc317
+jobs:
+  test:
+    name: test (x86_64-unknown-linux-gnu, ubuntu-latest, 1.92, cargo, test, --all-features, all)
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: tauri-apps/tauri
+          ref: 11a0020358838c01dd66145d18341934c693cbb0
+      - name: install Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.92'
+          targets: x86_64-unknown-linux-gnu
+      - name: install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y webkit2gtk-4.1 libayatana-appindicator3-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: x86_64-unknown-linux-gnu
+          save-if: ${{ github.ref == 'refs/heads/dev' }}
+      - name: test tauri-utils
+        run: cargo test --target x86_64-unknown-linux-gnu --all-features --manifest-path crates/tauri-utils/Cargo.toml
+      - name: run acl-tests
+        run: cargo test --target x86_64-unknown-linux-gnu --all-features --manifest-path crates/tests/acl/Cargo.toml
+      - name: test tauri
+        run: cargo test --target x86_64-unknown-linux-gnu --all-features --manifest-path crates/tauri/Cargo.toml
+      - name: test tauri-runtime-wry
+        run: cargo test --target x86_64-unknown-linux-gnu --all-features --manifest-path crates/tauri-runtime-wry/Cargo.toml
+      - name: test tauri examples
+        run: |
+          cargo test --target x86_64-unknown-linux-gnu --all-features --examples --manifest-path crates/tauri/Cargo.toml
+          cargo test --target x86_64-unknown-linux-gnu --all-features --manifest-path examples/api/src-tauri/Cargo.toml

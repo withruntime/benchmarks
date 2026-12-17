@@ -1,0 +1,49 @@
+# Replay: bytedance/deer-flow@2d7d8f24eb5eda7bfeee1163aa1c2dc66e4dcdcf .github/workflows/backend-benchmark-tests.yml job backend-benchmark-tests
+name: bytedance/deer-flow backend-benchmark-tests.yml backend-benchmark-tests
+run-name: deer-flow ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  backend-benchmark-tests:
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 10
+    env:
+      TEST_POSTGRES_URI: postgresql://deerflow:deerflow@localhost:5432/deerflow_test?sslmode=disable
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: deerflow
+          POSTGRES_PASSWORD: deerflow
+          POSTGRES_DB: deerflow_test
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: bytedance/deer-flow
+          ref: 2d7d8f24eb5eda7bfeee1163aa1c2dc66e4dcdcf
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: 0.11.1
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync --group dev --extra postgres
+      - name: Run offline benchmark script tests
+        working-directory: backend
+        run: make test-benchmark

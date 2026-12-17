@@ -1,0 +1,52 @@
+# Replay: rasbt/LLMs-from-scratch@a661ecd21c7fcead2150eedc782cc5430709d3d2 .github/workflows/basic-tests-pixi.yml job test
+name: rasbt/LLMs-from-scratch basic-tests-pixi.yml test
+run-name: llms-from-scratch ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: rasbt/LLMs-from-scratch
+          ref: a661ecd21c7fcead2150eedc782cc5430709d3d2
+      - name: Set up pixi (without caching)
+        uses: prefix-dev/setup-pixi@0f64e482e3d251f735019b1bc7fb0413ead75b2c
+        with:
+          environments: tests
+          cache: false
+      - name: List installed packages
+        run: |
+          pixi list --environment tests
+          pixi run --environment tests pip install "huggingface-hub>=0.30.0,<1.0"
+      - name: Test Selected Python Scripts
+        shell: pixi run --environment tests bash -e {0}
+        run: |
+          pytest setup/02_installing-python-libraries/tests.py
+          pytest ch04/01_main-chapter-code/tests.py
+          pytest ch05/01_main-chapter-code/tests.py
+          pytest ch06/01_main-chapter-code/tests.py
+      - name: Validate Selected Jupyter Notebooks
+        shell: pixi run --environment tests bash -e {0}
+        run: |
+          pytest --nbval ch02/01_main-chapter-code/dataloader.ipynb
+          pytest --nbval ch03/01_main-chapter-code/multihead-attention.ipynb
+          pytest --nbval ch02/04_bonus_dataloader-intuition/dataloader-intuition.ipynb

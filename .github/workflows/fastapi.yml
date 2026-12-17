@@ -1,0 +1,61 @@
+# Replay: fastapi/fastapi@ca336e16ddc8d9f6af5611a5f41aa841eff6352a .github/workflows/test.yml job test (ubuntu-latest, 3.13, highest, no-deprecation, coverage)
+name: fastapi/fastapi test.yml test
+run-name: fastapi ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+env:
+  UV_NO_SYNC: true
+  INLINE_SNAPSHOT_DEFAULT_FLAGS: review
+jobs:
+  test:
+    name: test (ubuntu-latest, 3.13, highest, no-deprecation, coverage)
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 20
+    env:
+      UV_PYTHON: "3.13"
+      UV_RESOLUTION: highest
+      STARLETTE_SRC: ""
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          repository: fastapi/fastapi
+          ref: ca336e16ddc8d9f6af5611a5f41aa841eff6352a
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "latest-known"
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
+      - name: Install Dependencies
+        run: uv sync --no-dev --group tests --extra all
+      - run: mkdir coverage
+      - name: Test
+        run: uv run --no-sync bash scripts/test-cov.sh
+        env:
+          COVERAGE_FILE: coverage/.coverage.${{ runner.os }}-py3.13-no-deprecation
+          CONTEXT: ${{ runner.os }}-py3.13-no-deprecation
+      - name: Store coverage files
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage-data-${{ runner.os }}-3.13-no-deprecation
+          path: coverage
+          include-hidden-files: true
+          overwrite: true

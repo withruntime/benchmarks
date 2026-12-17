@@ -1,0 +1,61 @@
+# Replay: vitejs/vite@c88b7c42d606c79af71a43bb9275f72fdd1145ab .github/workflows/ci.yml job test (Build&Test: node-24, ubuntu-latest)
+name: vitejs/vite ci.yml test
+run-name: vite ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  VITEST_SEGFAULT_RETRY: 3
+jobs:
+  test:
+    name: "Build&Test: node-24, ubuntu-latest"
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: vitejs/vite
+          ref: c88b7c42d606c79af71a43bb9275f72fdd1145ab
+      - name: Install pnpm and node 24
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@24
+          cache: true
+      - name: (non-windows) Set Playwright path and Get playwright version
+        run: |
+          echo "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/playwright-bin" >> $GITHUB_ENV
+          PLAYWRIGHT_VERSION="$(pnpm ls --depth 0 --json -w playwright-chromium | jq --raw-output '.[0].devDependencies["playwright-chromium"].version')"
+          echo "PLAYWRIGHT_VERSION=$PLAYWRIGHT_VERSION" >> $GITHUB_ENV
+      - name: Cache Playwright's binary
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ runner.os }}-playwright-bin-v1-${{ env.PLAYWRIGHT_VERSION }}
+          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-bin-v1-
+      - name: Install Playwright
+        run: pnpm playwright install chromium
+      - name: Build
+        run: pnpm run build
+      - name: Test unit
+        run: pnpm run test-unit
+      - name: Test serve
+        run: pnpm run test-serve
+      - name: Test serve (bundled dev)
+        run: pnpm run test-serve-bundled
+      - name: Test build
+        run: pnpm run test-build

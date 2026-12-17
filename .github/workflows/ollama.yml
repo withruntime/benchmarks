@@ -1,0 +1,46 @@
+# Replay: ollama/ollama@e8dafdb558951755838c6de4e396a15052e2ce84 .github/workflows/test.yaml job race (ubuntu-latest)
+name: ollama/ollama test.yaml race
+run-name: ollama ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  race:
+    name: race (ubuntu-latest)
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 40
+    env:
+      CGO_ENABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ollama/ollama
+          ref: e8dafdb558951755838c6de4e396a15052e2ce84
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+          cache-dependency-path: |
+            go.sum
+            LLAMA_CPP_VERSION
+            MLX_VERSION
+            MLX_C_VERSION
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build UI
+        working-directory: ./app/ui/app
+        run: |
+          npm ci
+          npm run build
+      - name: go test -race
+        run: go test -race -count=1 ./...

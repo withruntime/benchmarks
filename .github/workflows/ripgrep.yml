@@ -1,0 +1,71 @@
+# Replay: BurntSushi/ripgrep@3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f .github/workflows/ci.yml job test (stable, ubuntu-latest, stable)
+name: BurntSushi/ripgrep ci.yml test
+run-name: ripgrep ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  test:
+    name: test (stable, ubuntu-latest, stable)
+    env:
+      CARGO: cargo
+      TARGET_FLAGS:
+      TARGET_DIR: ./target
+      CROSS_VERSION: v0.2.5
+      RUST_BACKTRACE: 1
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 20
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        repository: BurntSushi/ripgrep
+        ref: 3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f
+    - name: Install packages (Ubuntu)
+      run: |
+        ci/ubuntu-install-packages
+    - name: Install Rust
+      uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: stable
+    - name: Show command used for Cargo
+      run: |
+        echo "cargo command is: ${{ env.CARGO }}"
+        echo "target flag is: ${{ env.TARGET_FLAGS }}"
+        echo "target dir is: ${{ env.TARGET_DIR }}"
+    - name: Build ripgrep and all crates
+      run: ${{ env.CARGO }} build --verbose --workspace ${{ env.TARGET_FLAGS }}
+    - name: Build ripgrep with PCRE2
+      run: ${{ env.CARGO }} build --verbose --workspace --features pcre2 ${{ env.TARGET_FLAGS }}
+    - name: Show build.rs stderr
+      shell: bash
+      run: |
+        set +x
+        stderr="$(find "${{ env.TARGET_DIR }}/debug" -name stderr -print0 | xargs -0 ls -t | head -n1)"
+        if [ -s "$stderr" ]; then
+          echo "===== $stderr ===== "
+          cat "$stderr"
+          echo "====="
+        fi
+        set -x
+    - name: Run tests with PCRE2 (sans cross)
+      run: ${{ env.CARGO }} test --verbose --workspace --features pcre2 ${{ env.TARGET_FLAGS }}
+    - name: Test zsh shell completions (Unix, sans cross)
+      shell: bash
+      run: ci/test-complete
+    - name: Print hostname detected by grep-cli crate
+      shell: bash
+      run: ${{ env.CARGO }} test --manifest-path crates/cli/Cargo.toml ${{ env.TARGET_FLAGS }} --lib print_hostname -- --nocapture
+    - name: Print available short flags
+      shell: bash
+      run: ${{ env.CARGO }} test --bin rg ${{ env.TARGET_FLAGS }} flags::defs::tests::available_shorts -- --nocapture

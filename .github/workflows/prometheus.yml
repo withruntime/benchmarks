@@ -1,0 +1,39 @@
+# Replay: prometheus/prometheus@d1b193ef81573662daefb7d03f52f08eb9f25d11 .github/workflows/ci.yml job test_ui
+name: prometheus/prometheus ci.yml test_ui
+run-name: prometheus ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  test_ui:
+    name: UI tests
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 20
+    container:
+      image: quay.io/prometheus/golang-builder:1.27-base
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          repository: prometheus/prometheus
+          ref: d1b193ef81573662daefb7d03f52f08eb9f25d11
+      - uses: prometheus/promci-setup@55bd31fe92710532260eb57c554f2697363285c5
+        with:
+          enable_go: false
+          enable_npm: true
+      - run: make assets-tarball
+      - run: make ui-lint
+      - run: make ui-test
+      - uses: prometheus/promci-artifacts/save@9ca3252d07f230d5f923452b4df5697eba4a5bee
+        with:
+          directory: .tarballs

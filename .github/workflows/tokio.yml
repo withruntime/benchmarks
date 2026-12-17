@@ -1,0 +1,64 @@
+# Replay: tokio-rs/tokio@c0187b1b035d88c25f42d1fc3e60011791ad8196 .github/workflows/ci.yml job check-unstable-mt-counters
+name: tokio-rs/tokio ci.yml check-unstable-mt-counters
+run-name: tokio ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+env:
+  RUSTFLAGS: -Dwarnings
+  RUST_BACKTRACE: 1
+  RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+  rust_stable: stable
+  rust_nightly: nightly-2026-03-01
+  rust_miri_nightly: nightly-2026-08-17
+  rust_emscripten_nightly: nightly-2026-08-17
+  emsdk_version: 7.0.0
+  rust_clippy: "1.95"
+  rust_min: "1.85"
+  TOKIO_STABLE_FEATURES: full,test-util
+defaults:
+  run:
+    shell: bash
+jobs:
+  check-unstable-mt-counters:
+    name: check tokio full --internal-mt-counters
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: tokio-rs/tokio
+          ref: c0187b1b035d88c25f42d1fc3e60011791ad8196
+      - name: Install Rust ${{ env.rust_stable }}
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.rust_stable }}
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+      - uses: Swatinem/rust-cache@v2
+      - name: check tokio full --cfg unstable --cfg internal-mt-counters
+        run: |
+          set -euxo pipefail
+          cargo nextest run --all-features
+          cargo test --doc --all-features
+        working-directory: tokio
+        env:
+          RUSTFLAGS: --cfg tokio_unstable --cfg tokio_internal_mt_counters -Dwarnings
+          RUSTDOCFLAGS: --cfg tokio_unstable --cfg tokio_internal_mt_counters

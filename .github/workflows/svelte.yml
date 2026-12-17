@@ -1,0 +1,34 @@
+# Replay: sveltejs/svelte@a3e9057371c76796ab6b5e68325a01d3a6696c26 .github/workflows/ci.yml job Tests (24, ubuntu-latest); its $/.github/actions/setup read as ./.github/actions/setup (the checkout's)
+name: sveltejs/svelte ci.yml Tests
+run-name: svelte ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  Tests:
+    name: Tests (24, ubuntu-latest)
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: sveltejs/svelte
+          ref: a3e9057371c76796ab6b5e68325a01d3a6696c26
+      - uses: ./.github/actions/setup
+        with:
+          node-version: 24
+      - run: pnpm playwright install chromium
+      - run: pnpm test
+        env:
+          CI: true

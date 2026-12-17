@@ -1,0 +1,47 @@
+# Replay: react/react@65d2a639bf531f6416436f084ffe7c3670a31674 .github/workflows/runtime_build_and_test.yml job test (-r=stable --env=development, Shard 1/5); its node_modules cache (saved by another job) restores nothing here, so it installs
+name: react/react runtime_build_and_test.yml test
+run-name: react ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+env:
+  TZ: /usr/share/zoneinfo/America/Los_Angeles
+  SEGMENT_DOWNLOAD_TIMEOUT_MINS: 1
+jobs:
+  test:
+    name: yarn test -r=stable --env=development (Shard 1/5)
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: react/react
+          ref: 65d2a639bf531f6416436f084ffe7c3670a31674
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - name: Restore cached node_modules
+        uses: actions/cache/restore@v4
+        id: node_modules
+        with:
+          path: |
+            **/node_modules
+          key: runtime-and-compiler-node_modules-v10-${{ runner.arch }}-${{ runner.os }}-${{ hashFiles('.nvmrc', 'yarn.lock', 'compiler/yarn.lock') }}
+      - name: Ensure clean build directory
+        run: rm -rf build
+      - run: yarn install --frozen-lockfile
+        if: steps.node_modules.outputs.cache-hit != 'true'
+      - run: yarn --cwd compiler install --frozen-lockfile
+        if: steps.node_modules.outputs.cache-hit != 'true'
+      - run: node --version
+      - run: yarn test -r=stable --env=development --ci --shard=1/5

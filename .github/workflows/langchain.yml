@@ -1,0 +1,72 @@
+# Replay: langchain-ai/langchain@3a2ce5d78fdcad9a241949ec67fd8cf01c6d19f6 .github/workflows/_test.yml job build (working-directory libs/core, python-version 3.13), as check_diffs.yml calls it
+name: langchain-ai/langchain _test.yml libs/core
+run-name: langchain ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+env:
+  UV_FROZEN: "true"
+  UV_NO_SYNC: "true"
+jobs:
+  build:
+    defaults:
+      run:
+        working-directory: libs/core
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 20
+    name: "Python 3.13"
+    steps:
+      - name: "📋 Checkout Code"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          repository: langchain-ai/langchain
+          ref: 3a2ce5d78fdcad9a241949ec67fd8cf01c6d19f6
+      - name: "🐍 Set up Python 3.13 + UV"
+        uses: "./.github/actions/uv_setup"
+        id: setup-python
+        with:
+          python-version: "3.13"
+          cache-suffix: test-libs/core
+          working-directory: libs/core
+      - name: "📦 Install Test Dependencies"
+        shell: bash
+        run: uv sync --group test --dev
+      - name: "🧪 Run Core Unit Tests"
+        shell: bash
+        run: |
+          make test PYTEST_EXTRA=-q
+      - name: "🔍 Calculate Minimum Dependency Versions"
+        working-directory: libs/core
+        id: min-version
+        shell: bash
+        run: |
+          VIRTUAL_ENV=.venv uv pip install packaging tomli requests
+          python_version="$(uv run python --version | awk '{print $2}')"
+          min_versions="$(uv run python $GITHUB_WORKSPACE/.github/scripts/get_min_versions.py pyproject.toml pull_request $python_version)"
+          echo "min-versions=$min_versions" >> "$GITHUB_OUTPUT"
+          echo "min-versions=$min_versions"
+      - name: "🧪 Run Tests with Minimum Dependencies"
+        if: ${{ steps.min-version.outputs.min-versions != '' }}
+        env:
+          MIN_VERSIONS: ${{ steps.min-version.outputs.min-versions }}
+        run: |
+          VIRTUAL_ENV=.venv uv pip install $MIN_VERSIONS
+          make tests PYTEST_EXTRA=-q
+        working-directory: libs/core
+      - name: "🧹 Verify Clean Working Directory"
+        shell: bash
+        run: |
+          set -eu
+          STATUS="$(git status)"
+          echo "$STATUS"
+          echo "$STATUS" | grep 'nothing to commit, working tree clean'

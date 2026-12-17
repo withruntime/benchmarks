@@ -1,0 +1,36 @@
+# Replay: excalidraw/excalidraw@0d0121807d4ba7ec50b87f70f2cfcb9dc8817a91 .github/workflows/test.yml job test
+name: excalidraw/excalidraw test.yml test
+run-name: excalidraw ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: excalidraw/excalidraw
+          ref: 0d0121807d4ba7ec50b87f70f2cfcb9dc8817a91
+      - name: Setup pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - name: Install and test
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test:app

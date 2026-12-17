@@ -1,0 +1,308 @@
+{
+  "dates": "pairs raced 15 Dec 2026 and 17 Dec 2026 (each pair's date in pair_dates)",
+  "size": "2 vCPU on both sides: GitHub ubuntu-latest (x64, 2 vCPU, as GitHub gives a private repository) and Runtime's 2 vCPU, 8 GB runner (runs-on: runtime-2cpu)",
+  "method": "each workflow dispatched to both at the same moment, 3 runs a side, job time from GitHub's own job records (started_at to completed_at), medians",
+  "workflows": [
+    {
+      "project": "langchain-ai/langchain",
+      "language": "Python",
+      "commit": "3a2ce5d78fdcad9a241949ec67fd8cf01c6d19f6",
+      "workflow": ".github/workflows/_test.yml",
+      "job": "build (working-directory libs/core, python-version 3.13), as check_diffs.yml calls it",
+      "github_ubuntu_latest_seconds": [
+        55.0,
+        53.0,
+        56.0
+      ],
+      "runtime_2cpu_seconds": [
+        43.0,
+        33.0,
+        32.0
+      ],
+      "github_median": 55.0,
+      "runtime_median": 33.0,
+      "speedup": 1.67,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-15",
+        "2026-12-15"
+      ]
+    },
+    {
+      "project": "fastapi/fastapi",
+      "language": "Python",
+      "commit": "ca336e16ddc8d9f6af5611a5f41aa841eff6352a",
+      "workflow": ".github/workflows/test.yml",
+      "job": "test (ubuntu-latest, 3.13, highest, no-deprecation, coverage)",
+      "github_ubuntu_latest_seconds": [
+        172.0,
+        215.0,
+        194.0
+      ],
+      "runtime_2cpu_seconds": [
+        154.0,
+        121.0,
+        117.0
+      ],
+      "github_median": 194.0,
+      "runtime_median": 121.0,
+      "speedup": 1.6,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-15",
+        "2026-12-15"
+      ]
+    },
+    {
+      "project": "tauri-apps/tauri",
+      "language": "Rust",
+      "commit": "11a0020358838c01dd66145d18341934c693cbb0",
+      "workflow": ".github/workflows/test-core.yml",
+      "job": "test (x86_64-unknown-linux-gnu, ubuntu-latest, 1.92, cargo, test, --all-features, all)",
+      "github_ubuntu_latest_seconds": [
+        807.0,
+        668.0,
+        675.0
+      ],
+      "runtime_2cpu_seconds": [
+        546.0,
+        460.0,
+        452.0
+      ],
+      "github_median": 675.0,
+      "runtime_median": 460.0,
+      "speedup": 1.47,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-15",
+        "2026-12-15"
+      ]
+    },
+    {
+      "project": "ollama/ollama (race tests)",
+      "language": "Go",
+      "commit": "e8dafdb558951755838c6de4e396a15052e2ce84",
+      "workflow": ".github/workflows/test.yaml",
+      "job": "race (ubuntu-latest)",
+      "github_ubuntu_latest_seconds": [
+        381.0,
+        508.0,
+        533.0
+      ],
+      "runtime_2cpu_seconds": [
+        372.0,
+        375.0,
+        370.0
+      ],
+      "github_median": 508.0,
+      "runtime_median": 372.0,
+      "speedup": 1.37,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-17",
+        "2026-12-17"
+      ]
+    },
+    {
+      "project": "react/react",
+      "language": "JavaScript",
+      "commit": "65d2a639bf531f6416436f084ffe7c3670a31674",
+      "workflow": ".github/workflows/runtime_build_and_test.yml",
+      "job": "test (-r=stable --env=development, Shard 1/5); its node_modules cache (saved by another job) restores nothing here, so it installs",
+      "github_ubuntu_latest_seconds": [
+        363.0,
+        340.0,
+        311.0
+      ],
+      "runtime_2cpu_seconds": [
+        253.0,
+        255.0,
+        250.0
+      ],
+      "github_median": 340.0,
+      "runtime_median": 253.0,
+      "speedup": 1.34,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-15",
+        "2026-12-15"
+      ]
+    },
+    {
+      "project": "astral-sh/ruff",
+      "language": "Rust",
+      "commit": "313f10a53d43a9cc1f8056d1143fd6b4d2d195c8",
+      "workflow": ".github/workflows/ci.yaml",
+      "job": "cargo-clippy",
+      "github_ubuntu_latest_seconds": [
+        436.0,
+        198.0,
+        182.0
+      ],
+      "runtime_2cpu_seconds": [
+        331.0,
+        156.0,
+        137.0
+      ],
+      "github_median": 198.0,
+      "runtime_median": 156.0,
+      "speedup": 1.27,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-15",
+        "2026-12-15"
+      ]
+    },
+    {
+      "project": "excalidraw/excalidraw",
+      "language": "TypeScript",
+      "commit": "0d0121807d4ba7ec50b87f70f2cfcb9dc8817a91",
+      "workflow": ".github/workflows/test.yml",
+      "job": "test",
+      "github_ubuntu_latest_seconds": [
+        736.0,
+        637.0,
+        504.0
+      ],
+      "runtime_2cpu_seconds": [
+        519.0,
+        520.0,
+        505.0
+      ],
+      "github_median": 637.0,
+      "runtime_median": 519.0,
+      "speedup": 1.23,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-15",
+        "2026-12-15"
+      ]
+    },
+    {
+      "project": "django/django",
+      "language": "Python",
+      "commit": "976cd713ffcff77d5b51a445c52d17818ff56b6e",
+      "workflow": ".github/workflows/tests.yml",
+      "job": "ubuntu-free-threading (python-version 3.15t)",
+      "github_ubuntu_latest_seconds": [
+        622.0,
+        440.0,
+        485.0
+      ],
+      "runtime_2cpu_seconds": [
+        438.0,
+        400.0,
+        397.0
+      ],
+      "github_median": 485.0,
+      "runtime_median": 400.0,
+      "speedup": 1.21,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-15",
+        "2026-12-15"
+      ]
+    },
+    {
+      "project": "BurntSushi/ripgrep",
+      "language": "Rust",
+      "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "test (stable, ubuntu-latest, stable)",
+      "github_ubuntu_latest_seconds": [
+        72.0,
+        74.0,
+        115.0
+      ],
+      "runtime_2cpu_seconds": [
+        64.0,
+        58.0,
+        67.0
+      ],
+      "github_median": 74.0,
+      "runtime_median": 64.0,
+      "speedup": 1.16,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-15",
+        "2026-12-17"
+      ]
+    },
+    {
+      "project": "sveltejs/svelte",
+      "language": "JavaScript",
+      "commit": "a3e9057371c76796ab6b5e68325a01d3a6696c26",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "Tests (24, ubuntu-latest); its $/.github/actions/setup read as ./.github/actions/setup (the checkout's)",
+      "github_ubuntu_latest_seconds": [
+        163.0,
+        166.0,
+        191.0
+      ],
+      "runtime_2cpu_seconds": [
+        156.0,
+        144.0,
+        146.0
+      ],
+      "github_median": 166.0,
+      "runtime_median": 146.0,
+      "speedup": 1.14,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-15",
+        "2026-12-17"
+      ]
+    },
+    {
+      "project": "microsoft/TypeScript",
+      "language": "Go",
+      "commit": "5b5c3cf247c8da59b67ab5c97e5265fa2990fe45",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "build",
+      "github_ubuntu_latest_seconds": [
+        347.0,
+        349.0,
+        360.0
+      ],
+      "runtime_2cpu_seconds": [
+        332.0,
+        310.0,
+        285.0
+      ],
+      "github_median": 349.0,
+      "runtime_median": 310.0,
+      "speedup": 1.13,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-15",
+        "2026-12-17"
+      ]
+    },
+    {
+      "project": "vitejs/vite",
+      "language": "TypeScript",
+      "commit": "c88b7c42d606c79af71a43bb9275f72fdd1145ab",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "test (Build&Test: node-24, ubuntu-latest)",
+      "github_ubuntu_latest_seconds": [
+        322.0,
+        333.0,
+        342.0
+      ],
+      "runtime_2cpu_seconds": [
+        301.0,
+        295.0,
+        290.0
+      ],
+      "github_median": 333.0,
+      "runtime_median": 295.0,
+      "speedup": 1.13,
+      "pair_dates": [
+        "2026-12-15",
+        "2026-12-15",
+        "2026-12-17"
+      ]
+    }
+  ],
+  "mean_speedup": 1.31
+}

@@ -1,0 +1,58 @@
+# Replay: astral-sh/ruff@313f10a53d43a9cc1f8056d1143fd6b4d2d195c8 .github/workflows/ci.yaml job cargo-clippy
+name: astral-sh/ruff ci.yaml cargo-clippy
+run-name: ruff ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  UV_LOCKED: 1
+  CARGO_INCREMENTAL: 0
+  CARGO_NET_RETRY: 10
+  CARGO_PROFILE_DEV_LTO: "false"
+  CARGO_PROFILE_DEV_OPT_LEVEL: 0
+  CARGO_TERM_COLOR: always
+  HAWK_VERSION: 0.1.18
+  RUSTUP_MAX_RETRIES: 10
+  PACKAGE_NAME: ruff
+  PYTHON_VERSION: "3.14"
+  FUZZ_CORPUS_SEEDS: 0-20000
+  NEXTEST_PROFILE: ci
+  INSTA_WORKSPACE_ROOT: ${{ github.workspace }}
+  MDTEST_EXTERNAL: "1"
+jobs:
+  cargo-clippy:
+    name: "cargo clippy"
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 40
+    env:
+      CARGO_BUILD_WARNINGS: deny
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: astral-sh/ruff
+          ref: 313f10a53d43a9cc1f8056d1143fd6b4d2d195c8
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: "Install Rust toolchain"
+        run: |
+          rustup component add clippy
+          rustup target add wasm32-unknown-unknown
+      - name: "Clippy"
+        run: cargo clippy --workspace --all-targets --all-features --locked
+      - name: "Clippy (wasm)"
+        run: cargo clippy -p ruff_wasm -p toml_wasm -p ty_wasm --target wasm32-unknown-unknown --all-features --locked
