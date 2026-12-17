@@ -26,28 +26,32 @@ core: sysbench's all-core score was 1.05× its single-core score there, against 
 
 ## Famous open-source projects, 2 vCPU on both sides
 
-Famous open-source projects' own CI jobs, each pinned to one commit and replayed unchanged on GitHub's `ubuntu-latest`
-(2 vCPU) and Runtime's `runtime-2cpu` (2 vCPU, 8 GB), raced at the same moment on the same size. 3 runs a side, median
-job time from GitHub's own job records. Pairs raced 15 and 17 Dec 2026.
+Famous open-source projects' own CI jobs, each from a private copy of the project's repository at the commit shown, the
+workflow unchanged, on GitHub's `ubuntu-latest` (2 vCPU) and Runtime's `runtime-2cpu` (2 vCPU, 8 GB), raced at the same
+moment on the same size. 3 runs a side, median job time from GitHub's own job records, green runs only. Raced 17 Dec 2026.
 
 | Project | Job | GitHub | Runtime | Faster |
 |---|---|---:|---:|---:|
-| langchain-ai/langchain | build (libs/core, Python 3.13) | 55 s | 33 s | 1.67× |
-| fastapi/fastapi | test (Python 3.13) | 194 s | 121 s | 1.60× |
-| tauri-apps/tauri | test (x86_64 Linux) | 675 s | 460 s | 1.47× |
-| ollama/ollama | race | 508 s | 372 s | 1.37× |
-| react/react | test (stable, development, shard 1/5) | 340 s | 253 s | 1.34× |
-| astral-sh/ruff | cargo-clippy | 198 s | 156 s | 1.27× |
-| excalidraw/excalidraw | test | 637 s | 519 s | 1.23× |
-| django/django | ubuntu-free-threading (Python 3.15t) | 485 s | 400 s | 1.21× |
-| BurntSushi/ripgrep | test (stable) | 74 s | 64 s | 1.16× |
-| sveltejs/svelte | Tests (Node 24) | 166 s | 146 s | 1.14× |
-| microsoft/TypeScript | build | 349 s | 310 s | 1.13× |
-| vitejs/vite | test (Build&Test, Node 24) | 333 s | 295 s | 1.13× |
+| hashicorp/terraform | unit-tests | 270 s | 146 s | 1.85× |
+| tauri-apps/tauri | test (x86_64 Linux) | 771 s | 471 s | 1.64× |
+| ollama/ollama | linux (CPU preset) | 1297 s | 791 s | 1.64× |
+| BurntSushi/ripgrep | test (stable) | 93 s | 57 s | 1.63× |
+| langchain-ai/langchain | build (libs/core, Python 3.13) | 53 s | 33 s | 1.61× |
+| microsoft/TypeScript | build | 399 s | 279 s | 1.43× |
+| fastapi/fastapi | test (Python 3.13) | 167 s | 119 s | 1.40× |
+| astral-sh/ruff | cargo-clippy | 197 s | 141 s | 1.40× |
+| ollama/ollama | test | 235.5 s | 168 s | 1.40× |
+| react/react | test (stable, development, shard 1/5) | 328 s | 243 s | 1.35× |
+| vitejs/vite | test (Build&Test, Node 24) | 375 s | 287 s | 1.31× |
+| django/django | ubuntu-free-threading (Python 3.15t) | 526 s | 408 s | 1.29× |
+| ollama/ollama | race | 443 s | 368 s | 1.20× |
+| excalidraw/excalidraw | test | 586 s | 502 s | 1.17× |
+| sveltejs/svelte | Tests (Node 24) | 162 s | 145 s | 1.12× |
 
-Runtime was 1.31× faster on average over these projects, up to 1.67×. Each run's times, commit, workflow and job are in
-[`results/2026-12-17-famous-2vcpu.json`](results/2026-12-17-famous-2vcpu.json); each project's replay is its own workflow in
-[`.github/workflows/`](../.github/workflows/), named for the project.
+Runtime was 1.43× faster on average over these projects, up to 1.85× (hashicorp/terraform). Each run's times, commit,
+workflow, job and run ids are in [`results/2026-12-17-famous-after-2vcpu.json`](results/2026-12-17-famous-after-2vcpu.json); each
+project's job is its own workflow in [`.github/workflows/`](../.github/workflows/), named for the project. The earlier
+race of these projects is in [`results/2026-12-17-famous-2vcpu.json`](results/2026-12-17-famous-2vcpu.json).
 
 ## Run it yourself
 

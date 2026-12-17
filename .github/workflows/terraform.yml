@@ -1,0 +1,40 @@
+# Replay: hashicorp/terraform@443ebd734f18bd3a2344e66ed6cadc5de184c6a4 .github/workflows/checks.yml job unit-tests
+name: hashicorp/terraform checks.yml unit-tests
+run-name: terraform ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    name: "Unit Tests"
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 40
+    steps:
+      - name: "Fetch source code"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hashicorp/terraform
+          ref: 443ebd734f18bd3a2344e66ed6cadc5de184c6a4
+      - name: Determine Go version
+        id: go
+        uses: ./.github/actions/go-version
+      - name: Install Go toolchain
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ steps.go.outputs.version }}
+          cache-dependency-path: go.sum
+      - name: "Unit tests"
+        run: |
+          for dir in $(go list -m -f '{{.Dir}}' github.com/hashicorp/terraform/...); do
+              (cd $dir && go test -cover "./...")
+          done

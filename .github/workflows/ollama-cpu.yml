@@ -1,0 +1,65 @@
+# Replay: ollama/ollama@e8dafdb558951755838c6de4e396a15052e2ce84 .github/workflows/test.yaml job linux (preset CPU; upstream on its own 'linux' runners); the changes job's enginehash computed in a step as that job computes it
+name: ollama/ollama test.yaml linux CPU
+run-name: ollama ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        type: string
+        required: true
+        default: '"ubuntu-24.04"'
+      tag:
+        type: string
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  linux:
+    name: linux (CPU)
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ollama/ollama
+          ref: e8dafdb558951755838c6de4e396a15052e2ce84
+      - id: changes
+        run: echo enginehash=$(cat LLAMA_CPP_VERSION)-$(cat MLX_VERSION)-$(cat MLX_C_VERSION) | tee -a $GITHUB_OUTPUT
+      - run: |
+          sudo=sudo
+          $sudo apt-get update
+          $sudo apt-get install -y cmake ccache curl git
+          curl --retry 3 -fsSL https://github.com/Kitware/CMake/releases/download/v3.31.2/cmake-3.31.2-linux-$(uname -m).tar.gz -o "$RUNNER_TEMP/cmake.tar.gz"
+          $sudo tar xzf "$RUNNER_TEMP/cmake.tar.gz" -C /usr/local --strip-components 1
+          rm "$RUNNER_TEMP/cmake.tar.gz"
+        env:
+          DEBIAN_FRONTEND: noninteractive
+      - name: Install Go
+        run: |
+          sudo=sudo
+          GO_VERSION=$(awk '/^go / { print $2 }' go.mod)
+          curl --retry 3 -fsSL "https://golang.org/dl/go${GO_VERSION}.linux-$(dpkg --print-architecture).tar.gz" -o "$RUNNER_TEMP/go.tar.gz"
+          $sudo tar xzf "$RUNNER_TEMP/go.tar.gz" -C /usr/local
+          rm "$RUNNER_TEMP/go.tar.gz"
+          echo "/usr/local/go/bin" >> $GITHUB_PATH
+      - uses: actions/cache@v4
+        with:
+          path: /github/home/.cache/ccache
+          key: ccache-${{ runner.os }}-${{ runner.arch }}-CPU-${{ steps.changes.outputs.enginehash }}
+      - name: Build native superbuild
+        run: |
+          cmake -S . -B "build/local-superbuild"
+          CMAKE_BUILD_PARALLEL_LEVEL=$(nproc) cmake --build "build/local-superbuild" --target "ollama-local" -- -l $(nproc)
+          for f in lib/ollama/llama-server; do
+            test -e "build/local-superbuild/$f"
+          done
+      - name: Verify local superbuild install
+        run: |
+          ./ollama --version
+          "build/local-superbuild/lib/ollama/llama-server" --version
+          test -x "build/local-superbuild/lib/ollama/llama-quantize"
+          cmake --install "build/local-superbuild" --component ollama-local --prefix "$RUNNER_TEMP/ollama-local"
+          "$RUNNER_TEMP/ollama-local/bin/ollama" --version
+          "$RUNNER_TEMP/ollama-local/lib/ollama/llama-server" --version
+          test -x "$RUNNER_TEMP/ollama-local/lib/ollama/llama-quantize"

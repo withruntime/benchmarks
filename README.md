@@ -7,4 +7,4 @@ the raw results.
 | Product | Benchmark | Latest |
 |---|---|---|
 | [CI runners](ci/) | Real open-source CI jobs on GitHub's `ubuntu-latest` and Runtime, 2 vCPU each | 15 Dec 2026: 1.35× faster on average, up to 1.89× |
-| [CI runners](ci/#famous-open-source-projects-2-vcpu-on-both-sides) | Famous open-source projects' CI jobs, GitHub `ubuntu-latest` and Runtime, 2 vCPU each | 17 Dec 2026: 1.31× faster on average, up to 1.67× (LangChain) |
+| [CI runners](ci/#famous-open-source-projects-2-vcpu-on-both-sides) | Famous open-source projects' CI jobs, GitHub `ubuntu-latest` and Runtime, 2 vCPU each | 17 Dec 2026: 1.43× faster on average, up to 1.85× (Terraform) |
